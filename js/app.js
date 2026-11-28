@@ -338,8 +338,18 @@ function bindEvents() {
     renderFavorites();
   });
 
+  const NAV_USAGI_SOUNDS = {
+    chords: 'puri',
+    favorites: 'ura',
+    songs: 'iyaha'
+  };
+
   els.navBtns.forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      playUsagiEffect(NAV_USAGI_SOUNDS[tab] || 'puri', { volume: 0.65 });
+      switchTab(tab);
+    });
   });
 
   els.favoritesList.addEventListener('click', (e) => {

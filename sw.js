@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chord-compare-v15';
+const CACHE_NAME = 'chord-compare-v16';
 const ASSETS = [
   './',
   './index.html',
