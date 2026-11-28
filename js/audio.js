@@ -5,8 +5,13 @@ const USAGI_CLIPS = {
   puri: './assets/sounds/usagi-puri.mp3',
   ura: './assets/sounds/usagi-ura.mp3',
   iyaha: './assets/sounds/usagi-iyaha.mp3',
-  haa: './assets/sounds/usagi-haa.mp3'
+  haa: './assets/sounds/usagi-haa.mp3',
+  rhythm: './assets/sounds/usagi-rhythm.mp3',
+  haq: './assets/sounds/usagi-haq.mp3',
+  urayaha: './assets/sounds/usagi-urayaha.mp3'
 };
+
+let lastClipKey = null;
 
 export function isUsagiTheme() {
   return document.documentElement.dataset.theme === 'usagi';
@@ -31,15 +36,26 @@ function midiToFreq(midi) {
 /**
  * Plays a Usagi voice clip when Usagi theme is active (or when forced).
  */
-export function playUsagiEffect(name = 'puri', { force = false, volume = 0.7 } = {}) {
+export function playUsagiEffect(nameOrList = 'random', { force = false, volume = 0.7 } = {}) {
   if (!force && !isUsagiTheme()) return false;
 
-  const keys = Object.keys(USAGI_CLIPS);
-  const clipKey = name === 'random'
-    ? keys[Math.floor(Math.random() * keys.length)]
-    : name;
+  const allKeys = Object.keys(USAGI_CLIPS);
+  let clipKey;
+
+  if (Array.isArray(nameOrList)) {
+    const pool = nameOrList.filter((k) => k in USAGI_CLIPS && (nameOrList.length === 1 || k !== lastClipKey));
+    const choices = pool.length > 0 ? pool : nameOrList;
+    clipKey = choices[Math.floor(Math.random() * choices.length)];
+  } else if (nameOrList === 'random') {
+    const pool = allKeys.filter((k) => k !== lastClipKey);
+    clipKey = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    clipKey = nameOrList;
+  }
+
   const src = USAGI_CLIPS[clipKey];
   if (!src) return false;
+  lastClipKey = clipKey;
 
   try {
     let audio = clipCache.get(clipKey);

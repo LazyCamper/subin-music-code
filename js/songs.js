@@ -516,7 +516,7 @@ export function createSongsController({ getData, onOpenInChordTab }) {
       if (action === 'delete-song') {
         const song = getSongs().find((s) => s.id === btn.dataset.songId);
         if (song) {
-          playUsagiEffect('haa', { volume: 0.65 });
+          playUsagiEffect(['haa', 'haq'], { volume: 0.65 });
           if (confirm(`"${song.title}" 곡을 삭제할까요?`)) {
             deleteSong(song.id);
             ui.mode = 'list';
@@ -692,7 +692,7 @@ export function createSongsController({ getData, onOpenInChordTab }) {
           ...ui.draft,
           progression: cleanedProg
         });
-        playUsagiEffect('iyaha', { volume: 0.7 });
+        playUsagiEffect(['iyaha', 'urayaha', 'rhythm'], { volume: 0.7 });
         ui.activeSongId = saved.id;
         ui.transpose = 0;
         ui.mode = 'detail';

@@ -330,22 +330,22 @@ function bindEvents() {
     const key = getChordKey(state.rootId, state.typeId);
     const updated = toggleFavorite(key);
     if (updated.includes(key)) {
-      playUsagiEffect('ura', { volume: 0.7 });
+      playUsagiEffect(['ura', 'urayaha', 'iyaha'], { volume: 0.7 });
     }
     renderDetail();
     renderFavorites();
   });
 
   const NAV_USAGI_SOUNDS = {
-    chords: 'puri',
-    favorites: 'ura',
-    songs: 'iyaha'
+    chords: ['puri', 'haq', 'urayaha'],
+    favorites: ['ura', 'iyaha', 'urayaha'],
+    songs: ['rhythm', 'iyaha', 'urayaha']
   };
 
   els.navBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
-      playUsagiEffect(NAV_USAGI_SOUNDS[tab] || 'puri', { volume: 0.65 });
+      playUsagiEffect(NAV_USAGI_SOUNDS[tab] || 'random', { volume: 0.65 });
       switchTab(tab);
     });
   });
@@ -444,7 +444,7 @@ function bindEvents() {
     applyTheme(choice);
     saveTheme(choice);
     if (choice === 'usagi') {
-      playUsagiEffect('iyaha', { force: true, volume: 0.78 });
+      playUsagiEffect(['iyaha', 'urayaha'], { force: true, volume: 0.78 });
     }
     setThemeSheetOpen(false);
   });
