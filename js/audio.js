@@ -1,6 +1,5 @@
 let audioCtx = null;
 const clipCache = new Map();
-let chordClipIdx = 0;
 
 const USAGI_CLIPS = {
   puri: './assets/sounds/usagi-puri.mp3',
@@ -8,8 +7,6 @@ const USAGI_CLIPS = {
   iyaha: './assets/sounds/usagi-iyaha.mp3',
   haa: './assets/sounds/usagi-haa.mp3'
 };
-
-const CHORD_VOICE_ORDER = ['puri', 'ura', 'iyaha'];
 
 export function isUsagiTheme() {
   return document.documentElement.dataset.theme === 'usagi';
@@ -63,20 +60,15 @@ export function playUsagiEffect(name = 'puri', { force = false, volume = 0.7 } =
 
 /**
  * Plays a warm strummed/arpeggiated chord using Web Audio API.
- * In Usagi theme, plays a Usagi voice clip followed by a bright toy-piano chord.
+ * In Usagi theme, plays a bright music-box / toy-piano chord.
  */
 export function playChord(midiNotes) {
   const usagi = isUsagiTheme();
-  if (usagi) {
-    const voiceKey = CHORD_VOICE_ORDER[chordClipIdx % CHORD_VOICE_ORDER.length];
-    chordClipIdx++;
-    playUsagiEffect(voiceKey, { volume: 0.72 });
-  }
 
   const ctx = getAudioContext();
   if (!ctx || !Array.isArray(midiNotes) || midiNotes.length === 0) return false;
 
-  const now = ctx.currentTime + (usagi ? 0.18 : 0);
+  const now = ctx.currentTime;
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(usagi ? 0.32 : 0.35, now);
   masterGain.connect(ctx.destination);
