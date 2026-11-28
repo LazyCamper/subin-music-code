@@ -302,14 +302,12 @@ function bindEvents() {
   els.rootGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-root]');
     if (!btn) return;
-    playUsagiEffect('puri', { volume: 0.45 });
     selectChord(btn.dataset.root, state.typeId);
   });
 
   els.typeList.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-type]');
     if (!btn) return;
-    playUsagiEffect('puri', { volume: 0.45 });
     selectChord(state.rootId, btn.dataset.type);
   });
 
