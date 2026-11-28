@@ -8,7 +8,7 @@ import {
   searchChords
 } from './music.js';
 import { renderPianoSVG, renderFretboardSVG } from './diagrams.js';
-import { playChord } from './audio.js';
+import { playChord, playUsagiEffect } from './audio.js';
 import {
   getFavorites,
   isFavorite,
@@ -302,12 +302,14 @@ function bindEvents() {
   els.rootGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-root]');
     if (!btn) return;
+    playUsagiEffect('puri', { volume: 0.45 });
     selectChord(btn.dataset.root, state.typeId);
   });
 
   els.typeList.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-type]');
     if (!btn) return;
+    playUsagiEffect('puri', { volume: 0.45 });
     selectChord(state.rootId, btn.dataset.type);
   });
 
@@ -328,7 +330,10 @@ function bindEvents() {
 
   els.btnFavorite.addEventListener('click', () => {
     const key = getChordKey(state.rootId, state.typeId);
-    toggleFavorite(key);
+    const updated = toggleFavorite(key);
+    if (updated.includes(key)) {
+      playUsagiEffect('ura', { volume: 0.7 });
+    }
     renderDetail();
     renderFavorites();
   });
@@ -430,7 +435,22 @@ function bindEvents() {
     const choice = btn.dataset.themeChoice;
     applyTheme(choice);
     saveTheme(choice);
+    if (choice === 'usagi') {
+      playUsagiEffect('iyaha', { force: true, volume: 0.78 });
+    }
     setThemeSheetOpen(false);
+  });
+
+  document.querySelector('.usagi-banner')?.addEventListener('click', (e) => {
+    const banner = e.currentTarget;
+    banner.classList.remove('usagi-bounce');
+    void banner.offsetWidth;
+    banner.classList.add('usagi-bounce');
+    playUsagiEffect('random', { volume: 0.78 });
+  });
+
+  document.querySelector('.usagi-header-avatar')?.addEventListener('click', () => {
+    playUsagiEffect('random', { volume: 0.75 });
   });
 
   document.addEventListener('keydown', (e) => {

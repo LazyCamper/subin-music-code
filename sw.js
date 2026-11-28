@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chord-compare-v13';
+const CACHE_NAME = 'chord-compare-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,11 @@ const ASSETS = [
   './assets/usagi-cheer.png',
   './assets/usagi-dance.png',
   './assets/usagi-ukulele.jpg',
-  './assets/usagi-friends.png'
+  './assets/usagi-friends.png',
+  './assets/sounds/usagi-puri.mp3',
+  './assets/sounds/usagi-ura.mp3',
+  './assets/sounds/usagi-iyaha.mp3',
+  './assets/sounds/usagi-haa.mp3'
 ];
 
 self.addEventListener('install', (event) => {

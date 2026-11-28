@@ -131,6 +131,17 @@
   border: 1.5px solid var(--border);
   background: linear-gradient(90deg, #fffbeb 0%, #fff1f2 100%);
   box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+@keyframes usagiPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.usagi-bounce {
+  animation: usagiPop 0.32s ease;
 }
 
 .usagi-banner-img {

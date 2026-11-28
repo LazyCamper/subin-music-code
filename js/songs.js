@@ -7,7 +7,7 @@ import {
   getUniqueChords
 } from './chord-parser.js';
 import { renderPianoSVG, renderFretboardSVG } from './diagrams.js';
-import { playChord } from './audio.js';
+import { playChord, playUsagiEffect } from './audio.js';
 import {
   getSongs,
   saveSong,
@@ -515,10 +515,13 @@ export function createSongsController({ getData, onOpenInChordTab }) {
 
       if (action === 'delete-song') {
         const song = getSongs().find((s) => s.id === btn.dataset.songId);
-        if (song && confirm(`"${song.title}" 곡을 삭제할까요?`)) {
-          deleteSong(song.id);
-          ui.mode = 'list';
-          render();
+        if (song) {
+          playUsagiEffect('haa', { volume: 0.65 });
+          if (confirm(`"${song.title}" 곡을 삭제할까요?`)) {
+            deleteSong(song.id);
+            ui.mode = 'list';
+            render();
+          }
         }
         return;
       }
@@ -689,6 +692,7 @@ export function createSongsController({ getData, onOpenInChordTab }) {
           ...ui.draft,
           progression: cleanedProg
         });
+        playUsagiEffect('iyaha', { volume: 0.7 });
         ui.activeSongId = saved.id;
         ui.transpose = 0;
         ui.mode = 'detail';

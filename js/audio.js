@@ -1,4 +1,19 @@
 let audioCtx = null;
+const clipCache = new Map();
+let chordClipIdx = 0;
+
+const USAGI_CLIPS = {
+  puri: './assets/sounds/usagi-puri.mp3',
+  ura: './assets/sounds/usagi-ura.mp3',
+  iyaha: './assets/sounds/usagi-iyaha.mp3',
+  haa: './assets/sounds/usagi-haa.mp3'
+};
+
+const CHORD_VOICE_ORDER = ['puri', 'ura', 'iyaha'];
+
+export function isUsagiTheme() {
+  return document.documentElement.dataset.theme === 'usagi';
+}
 
 function getAudioContext() {
   if (!audioCtx) {
@@ -17,42 +32,80 @@ function midiToFreq(midi) {
 }
 
 /**
+ * Plays a Usagi voice clip when Usagi theme is active (or when forced).
+ */
+export function playUsagiEffect(name = 'puri', { force = false, volume = 0.7 } = {}) {
+  if (!force && !isUsagiTheme()) return false;
+
+  const keys = Object.keys(USAGI_CLIPS);
+  const clipKey = name === 'random'
+    ? keys[Math.floor(Math.random() * keys.length)]
+    : name;
+  const src = USAGI_CLIPS[clipKey];
+  if (!src) return false;
+
+  try {
+    let audio = clipCache.get(clipKey);
+    if (!audio) {
+      audio = new Audio(src);
+      audio.preload = 'auto';
+      clipCache.set(clipKey, audio);
+    }
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = volume;
+    audio.play().catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Plays a warm strummed/arpeggiated chord using Web Audio API.
+ * In Usagi theme, plays a Usagi voice clip followed by a bright toy-piano chord.
  */
 export function playChord(midiNotes) {
+  const usagi = isUsagiTheme();
+  if (usagi) {
+    const voiceKey = CHORD_VOICE_ORDER[chordClipIdx % CHORD_VOICE_ORDER.length];
+    chordClipIdx++;
+    playUsagiEffect(voiceKey, { volume: 0.72 });
+  }
+
   const ctx = getAudioContext();
   if (!ctx || !Array.isArray(midiNotes) || midiNotes.length === 0) return false;
 
-  const now = ctx.currentTime;
+  const now = ctx.currentTime + (usagi ? 0.18 : 0);
   const masterGain = ctx.createGain();
-  masterGain.gain.setValueAtTime(0.35, now);
+  masterGain.gain.setValueAtTime(usagi ? 0.32 : 0.35, now);
   masterGain.connect(ctx.destination);
 
   midiNotes.forEach((midi, idx) => {
-    const start = now + idx * 0.045;
-    const duration = 1.35;
-    const freq = midiToFreq(midi);
+    const start = now + idx * (usagi ? 0.035 : 0.045);
+    const duration = usagi ? 1.05 : 1.35;
+    const freq = midiToFreq(usagi ? midi + 12 : midi);
 
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const noteGain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
 
-    osc1.type = 'triangle';
+    osc1.type = usagi ? 'sine' : 'triangle';
     osc1.frequency.setValueAtTime(freq, start);
 
     osc2.type = 'sine';
     osc2.frequency.setValueAtTime(freq * 2, start);
 
     const osc2Gain = ctx.createGain();
-    osc2Gain.gain.setValueAtTime(0.15, start);
+    osc2Gain.gain.setValueAtTime(usagi ? 0.25 : 0.15, start);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2400, start);
-    filter.frequency.exponentialRampToValueAtTime(800, start + duration);
+    filter.frequency.setValueAtTime(usagi ? 4200 : 2400, start);
+    filter.frequency.exponentialRampToValueAtTime(usagi ? 1400 : 800, start + duration);
 
     noteGain.gain.setValueAtTime(0.0001, start);
-    noteGain.gain.linearRampToValueAtTime(0.28 / Math.sqrt(midiNotes.length), start + 0.02);
+    noteGain.gain.linearRampToValueAtTime(0.28 / Math.sqrt(midiNotes.length), start + 0.018);
     noteGain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
     osc1.connect(filter);
